@@ -88,8 +88,15 @@ function TabClick(e){
 var Keybind;
 function IME_off(msg){
     if(!browser.isFirefox || !browser.isWin) return;
-    var s = $N("span");
-    s.innerHTML = '<input type="password" id="ime_off" style="visibility:hidden">';
+    // Firefox 161+ treats a formless password field as a login form and
+    // autofills the nearest text input with the saved username. Keep this
+    // field in its own form (so #finder is not a username candidate) and
+    // read-only (so the saved password is not filled). A read-only editor
+    // still disables IME, which is what this hack needs.
+    var s = $N("form");
+    s.setAttribute("style", "position:absolute;left:-9999px;top:0");
+    s.onsubmit = function(){ return false; };
+    s.innerHTML = '<input type="password" id="ime_off" readonly style="visibility:hidden">';
     document.body.appendChild(s);
     setTimeout(function(){
         var el = _$("ime_off");
