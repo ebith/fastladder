@@ -155,15 +155,8 @@ function toggle_clip(id){
 		var form = _$("clip_form_"+id);
 		// focus
 		(function(){
-			var tmp = $N("span");
-			tmp.innerHTML = '<input type="password" id="tmp_focus" style="visibility:hidden">';
-			document.body.appendChild(tmp);
-			var el = _$("tmp_focus");
-			if(el){
-				el.focus();
-				document.body.removeChild(tmp);
-				// message("フォーカス移動");
-			}
+			if(document.activeElement && document.activeElement.blur)
+				document.activeElement.blur();
 		})._try()();
 		body.innerHTML = '<div class="body">'+param.body+'</div>';
 		fix_linktarget(body);
