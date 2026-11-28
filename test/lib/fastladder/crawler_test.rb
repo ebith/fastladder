@@ -4,6 +4,8 @@ require "fastladder/crawler"
 class Fastladder::CrawlerTest < ActiveSupport::TestCase
   def setup
     @crawler = Fastladder::Crawler.new(Rails.logger)
+    # run_body sleeps @interval, which only Crawler#run initializes.
+    @crawler.instance_variable_set(:@interval, 0)
     @feed = FactoryBot.create(:feed)
   end
 
