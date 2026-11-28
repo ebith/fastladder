@@ -6,7 +6,6 @@ class ApiControllerTest < ActionController::TestCase
     @feed = FactoryBot.create(:feed)
     @item = FactoryBot.create(:item, feed: @feed)
     @subscription = FactoryBot.create(:subscription, feed: @feed, member: @member)
-    @crawl_status = FactoryBot.create(:crawl_status, feed: @feed)
   end
 
   test "GET all renders json" do

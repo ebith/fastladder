@@ -13,6 +13,14 @@ class RpcControllerTest < ActionController::TestCase
     assert RpcController
   end
 
+  test "POST update_feed creates crawl_status for a new feed" do
+    post :update_feed, params: { api_key: @member.auth_key, feedlink: "http://example.com/rss", feedtitle: "example" }
+
+    feed = Feed.find_by(feedlink: "http://example.com/rss")
+    assert_not_nil feed
+    assert feed.crawl_status.present?
+  end
+
   test "POST check_digest returns only unknown digests" do
     unknown = Digest::SHA1.hexdigest("unknown")
 

@@ -231,8 +231,8 @@ class Fastladder::CrawlerTest < ActiveSupport::TestCase
   end
 
   test "run_body resets crawl_status to CRAWL_OK and records error_count on crawl error" do
-    crawl_status = FactoryBot.create(:crawl_status, status: Fastladder::Crawler::CRAWL_NOW, feed: @feed)
-    @feed.update!(crawl_status: crawl_status)
+    crawl_status = @feed.crawl_status
+    crawl_status.update!(status: Fastladder::Crawler::CRAWL_NOW)
 
     CrawlStatus.stub :fetch_crawlable_feed, @feed do
       @crawler.stub :crawl, { error: true, message: "Connection refused", response_code: nil } do
@@ -247,8 +247,8 @@ class Fastladder::CrawlerTest < ActiveSupport::TestCase
   end
 
   test "run_body resets error_count to 0 on successful crawl" do
-    crawl_status = FactoryBot.create(:crawl_status, status: Fastladder::Crawler::CRAWL_NOW, error_count: 3, error_message: "Old error", feed: @feed)
-    @feed.update!(crawl_status: crawl_status)
+    crawl_status = @feed.crawl_status
+    crawl_status.update!(status: Fastladder::Crawler::CRAWL_NOW, error_count: 3, error_message: "Old error")
 
     CrawlStatus.stub :fetch_crawlable_feed, @feed do
       @crawler.stub :crawl, { error: false, message: "0 new items, 0 updated items", response_code: 200 } do

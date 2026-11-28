@@ -29,6 +29,9 @@ class Feed < ActiveRecord::Base
   # has_many :folders, through: :subscriptions
 
   before_save :except_fragment_identifier, :default_values
+  # A feed without a crawl status is invisible to the crawler, so create it in
+  # the same transaction as the feed itself.
+  after_create { create_crawl_status! }
 
   attr_accessor :subscribe_id
 
@@ -65,7 +68,6 @@ class Feed < ActiveRecord::Base
     feed = self.initialize_from_uri(uri)
     return nil unless feed
     feed.save
-    feed.create_crawl_status
     feed
   end
 
