@@ -103,7 +103,6 @@ class Member < ActiveRecord::Base
           title: options[:title],
           description: ""
         })
-        feed.create_crawl_status
       else
         feed = Feed.create_from_uri(feedlink)
       end

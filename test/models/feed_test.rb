@@ -51,6 +51,24 @@ class FeedTest < ActiveSupport::TestCase
     end
   end
 
+  test "create_from_uri leaves no feed when crawl_status creation fails" do
+    feed = FactoryBot.build(:feed)
+    feed.stub :create_crawl_status!, -> { raise ActiveRecord::StatementInvalid, "boom" } do
+      Feed.stub :initialize_from_uri, feed do
+        assert_raises(ActiveRecord::StatementInvalid) do
+          Feed.create_from_uri("http://example.com/feed.xml")
+        end
+      end
+    end
+    assert_nil Feed.find_by(feedlink: feed.feedlink)
+  end
+
+  test "creating a feed creates its crawl_status" do
+    assert_difference "CrawlStatus.count", 1 do
+      FactoryBot.create(:feed)
+    end
+  end
+
   test "initialize_from_uri handles YouTube Atom feed without NoMethodError" do
     stub_content = File.read(Rails.root.join("test/stubs/youtube.atom"))
     Fastladder.stub :simple_fetch, stub_content do
@@ -144,7 +162,8 @@ class FeedTest < ActiveSupport::TestCase
 
   test "crawlable includes ok feed with crawl_status" do
     ok_feed = FactoryBot.create(:crawl_ok_feed)
-    ng_feed = FactoryBot.create(:crawl_ok_feed, crawl_status: FactoryBot.create(:crawl_status, status: Fastladder::Crawler::CRAWL_NOW))
+    ng_feed = FactoryBot.create(:crawl_ok_feed)
+    ng_feed.crawl_status.update!(status: Fastladder::Crawler::CRAWL_NOW)
     assert_includes Feed.crawlable, ok_feed
     refute_includes Feed.crawlable, ng_feed
   end
@@ -157,9 +176,12 @@ class FeedTest < ActiveSupport::TestCase
   end
 
   test "crawlable includes ok feeds based on crawled_on" do
-    ok_feed_1 = FactoryBot.create(:crawl_ok_feed, crawl_status: FactoryBot.create(:crawl_status, crawled_on: nil))
-    ok_feed_2 = FactoryBot.create(:crawl_ok_feed, crawl_status: FactoryBot.create(:crawl_status, crawled_on: 31.minutes.ago))
-    ng_feed = FactoryBot.create(:crawl_ok_feed, crawl_status: FactoryBot.create(:crawl_status, crawled_on: 29.minutes.ago))
+    ok_feed_1 = FactoryBot.create(:crawl_ok_feed)
+    ok_feed_1.crawl_status.update!(crawled_on: nil)
+    ok_feed_2 = FactoryBot.create(:crawl_ok_feed)
+    ok_feed_2.crawl_status.update!(crawled_on: 31.minutes.ago)
+    ng_feed = FactoryBot.create(:crawl_ok_feed)
+    ng_feed.crawl_status.update!(crawled_on: 29.minutes.ago)
     assert_includes Feed.crawlable, ok_feed_1
     assert_includes Feed.crawlable, ok_feed_2
     refute_includes Feed.crawlable, ng_feed

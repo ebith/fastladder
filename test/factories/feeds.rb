@@ -12,7 +12,6 @@ FactoryBot.define do
   end
 
   factory :crawl_ok_feed, parent: :feed do
-    crawl_status { FactoryBot.create(:crawl_status, status: Fastladder::Crawler::CRAWL_OK) }
     subscribers_count { 1 }
   end
 
