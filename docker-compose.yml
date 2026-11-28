@@ -5,8 +5,6 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    ports:
-      - 5000:5000
     environment:
       DATABASE_URL: postgresql://fastladder:${POSTGRES_PASSWORD}@db/fastladder
       PORT: '5000'
@@ -16,7 +14,6 @@ services:
       TZ: Asia/Tokyo
     command: bash -c "./bin/rails db:create db:migrate && foreman start"
     restart: unless-stopped
-    # Traefik
     networks:
       - traefik
     labels:
@@ -25,8 +22,9 @@ services:
       - 'traefik.http.routers.fastladder.tls=true'
       - 'traefik.http.routers.fastladder.tls.certresolver=cloudflare'
       - 'traefik.http.routers.fastladder.rule=Host(`fastladder.feelmy.net`)'
+      - 'wud.watch=false'
   db:
-    image: postgres:16-alpine3.23
+    image: postgres:16-alpine3.24
     environment:
       POSTGRES_USER: fastladder
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -37,11 +35,15 @@ services:
     networks:
       - traefik
     restart: unless-stopped
+    labels:
+      wud.watch.digest: 'true'
+      wud.tag.include: '^16-alpine3\.24$$'
+      wud.link.changelog: 'https://www.postgresql.org/docs/release/'
+      wud.rollback.enable: 'true'
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
-      interval: 5s
-      timeout: 5s
-      retries: 5
+      timeout: 10s
+      start_period: 60s
 networks:
   traefik:
     external: true
